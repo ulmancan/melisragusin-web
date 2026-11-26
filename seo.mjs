@@ -125,6 +125,64 @@ function dress(html, m) {
   });
   return html;
 }
+/* ---------- what each page says, written into the page itself ----------
+   Work, category and journal pages fill themselves in with JavaScript. Search engines often read a page before (or
+   without) running it, and then all 45 work pages looked like one and the same empty page ("duplicate"). So the
+   build writes each page's real content into it as plain HTML; the page's script replaces it with the designed
+   version as it opens, so visitors see exactly what they saw before. Pictures here wait (loading="lazy"), so nothing
+   is downloaded twice. */
+const paras = (t) => String(t || '').split(/\n{2,}|\r\n\r\n/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const coverOf = (p) => (/\.(mp4|webm)$/i.test(p.video || '') ? p.video.replace(/\.(mp4|webm)$/i, '.jpg') : (p.images || [])[0] || '');
+const rel = (u) => String(u || '').replace(/^\/+/, '');
+const pic = (u, alt) => (u && !/^https?:/.test(u) ? `<img src="${esc(rel(u))}" alt="${esc(alt)}" loading="lazy" decoding="async">` : '');
+const metaPairs = (p) => (Array.isArray(p.meta) ? p.meta : []).map((x) => { const i = String(x).indexOf(':'); return i > 0 ? [String(x).slice(0, i).trim(), String(x).slice(i + 1).trim()] : ['', String(x).trim()]; })
+  .filter(([k, v]) => v && !/^n\/?a$/i.test(v));
+const catOf = (p) => { const [path, n0] = CATPAGE[p.cat] || ['/projects/', 'Projects']; return [path, (CATS[p.cat] && CATS[p.cat].full) || n0]; };
+const byOrder = (a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.id).localeCompare(String(b.id));
+function inject(html, needle, content, what) {
+  if (!html.includes(needle)) { console.warn(`seo: could not write the content of ${what} into the page (template changed?)`); return html; }
+  return html.replace(needle, () => needle.replace(/(<\/[a-z0-9]+>)$/i, content + '$1'));
+}
+function preWork(html, p) {
+  const [catPath, catName] = catOf(p), cover = coverOf(p), alt = `${p.title}, ${p.year} — Melis Ragusin`;
+  const facts = metaPairs(p), more = (p.images || []).filter((u) => u && u !== cover).slice(0, 8);
+  const body = `<article class="pre-work"><nav aria-label="Breadcrumb"><a href="/home.html">Home</a> / <a href="${catPath}">${esc(catName)}</a></nav>`
+    + `<h1>${esc(p.title)}</h1><p>${esc([p.year, catName, p.medium].filter(Boolean).join(' · '))}</p>`
+    + pic(cover, alt)
+    + paras(p.statement).map((x) => `<p>${esc(x)}</p>`).join('')
+    + (facts.length ? `<dl>${facts.map(([k, v]) => `<dt>${esc(k || 'Note')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '')
+    + (p.buy && p.buy.url ? `<p><a href="${esc(p.buy.url)}" rel="noopener">${esc(p.buy.label || 'Buy')}</a></p>` : '')
+    + more.map((u, k) => pic(u, `${p.title}, image ${k + 2}`)).join('')
+    + `<p><a href="${catPath}">More ${esc(catName)}</a> · <a href="/projects/">All works</a> · <a href="/">Virtual gallery</a></p></article>`;
+  return inject(html, '<div id="app" aria-live="polite"></div>', body, `work ${p.id}`);
+}
+function preArchive(html, cat, fallbackText) {
+  if (cat === 'all') cat = null; // /projects/: every work
+  const list = projects.filter((p) => !cat || p.cat === cat).sort(byOrder);
+  const name = cat ? ((CATS[cat] && CATS[cat].full) || (CATPAGE[cat] || [])[1] || cat) : 'All Works';
+  const text = (cat && CATS[cat] && CATS[cat].text) || fallbackText || '';
+  html = html.replace('<b id="arCount">—</b>', () => `<b id="arCount">${list.length} works</b>`);
+  html = html.replace('<h1 class="display" id="arTitle">All <em>Works</em></h1>', () => `<h1 class="display" id="arTitle">${titled(name)}</h1>`);
+  html = inject(html, '<p class="ar-desc rv" id="arDesc"></p>', esc(text), `archive ${cat || 'all'}`);
+  const items = list.map((p) => `<li><a href="/projects/${encodeURIComponent(p.id)}/">${esc(p.title)}</a> <span>${esc([p.year, catOf(p)[1], p.medium].filter(Boolean).join(' · '))}</span>${p.statement ? `<p>${esc(clip(p.statement, 200))}</p>` : ''}</li>`).join('');
+  return inject(html, '<section class="ar-grid gx" id="arGrid" aria-live="polite"></section>', `<ul class="pre-list">${items}</ul>`, `archive ${cat || 'all'}`);
+}
+const journalSorted = () => journal.slice().sort(byOrder);
+function preJournal(html) {
+  const J = journalSorted();
+  html = html.replace('<b id="joCount">—</b>', () => `<b id="joCount">${J.length} stories</b>`);
+  const items = J.map((a) => `<li><a href="/${encodeURIComponent(a.id)}/">${esc(a.title)}</a> <span>${esc([a.category, a.date].filter(Boolean).join(' · '))}</span>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ''}</li>`).join('');
+  return inject(html, '<ol class="jo-rows" id="joRows"></ol>', items, 'journal');
+}
+function preArticle(html, a) {
+  if (!a) return html;
+  const body = (Array.isArray(a.body) ? a.body : []).map((b) => (b && b.t === 'h' ? `<h2>${esc(b.x)}</h2>` : b && b.x ? `<p>${esc(b.x)}</p>` : '')).join('');
+  const content = `<article class="pre-article"><nav aria-label="Breadcrumb"><a href="/home.html">Home</a> / <a href="/blog/">Journal</a></nav><h1>${esc(a.title)}</h1>`
+    + `<p>${esc([a.category, a.date, a.read].filter(Boolean).join(' · '))}</p>` + (a.excerpt ? `<p>${esc(a.excerpt)}</p>` : '')
+    + pic(a.hero, a.title) + body + `<p><a href="/blog/">All stories</a></p></article>`;
+  return inject(html, '<div id="art"></div>', content, `story ${a.id}`);
+}
+
 const webpage = (m) => ({ '@type': 'WebPage', '@id': m.url + '#webpage', url: m.url, name: m.title, isPartOf: { '@id': SITE + '/#website' }, about: { '@id': SITE + '/#person' }, inLanguage: 'en-US', primaryImageOfPage: abs(m.image || DEFAULT_IMAGE) });
 const write = (path, html) => { const f = join(OUT, path, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
 const src = (f) => readFileSync(f, 'utf8');
@@ -147,8 +205,12 @@ for (const p of SEO.pages) {
   if (pc && pc.text && !String(description).startsWith(pc.text.slice(0, 60))) description = clip(pc.text);
   const m = { url, title, description, type: p.type, image, base: p.path !== '/', vars: p.path === '/' ? null : vars, verify: p.path === '/' };
   m.ld = [webpage(m), ...ld];
+  let page = src(p.file);
+  if (p.file === 'archive.html') page = preArchive(page, p.cat, p.description);
+  else if (p.file === 'journal.html') page = preJournal(page);
+  else if (p.file === 'article.html') page = preArticle(page, journal.find((j) => j.id === p.id));
   if (p.path === '/') writeFileSync(join(OUT, 'index.html'), dress(src('index.html'), m)); // the gallery opens the site
-  else write(p.path, dress(src(p.file), m));
+  else write(p.path, dress(page, m));
   urls.push([url, image && abs(image)]);
 }
 // journal entries added later through the panel get their page too, at /<id>/
@@ -157,7 +219,7 @@ for (const a of journal) {
   const url = `${SITE}/${a.id}/`, image = a.hero || (a.images || [])[0];
   const m = { url, title: `${a.title} - Melis Ragusin Art`, description: clip(a.excerpt || ''), type: 'article', image, base: true, vars: { PAGE_FILE: 'article.html', PAGE_ID: a.id } };
   m.ld = [webpage(m), { '@type': 'Article', headline: a.title, author: { '@id': SITE + '/#person' }, publisher: { '@id': SITE + '/#person' }, image: abs(image), url, mainEntityOfPage: url }];
-  write(`/${a.id}/`, dress(src('article.html'), m));
+  write(`/${a.id}/`, dress(preArticle(src('article.html'), a), m));
   urls.push([url, image && abs(image)]);
 }
 // every work at /projects/<id>/
@@ -175,7 +237,7 @@ for (const p of projects) {
       { '@type': 'ListItem', position: 1, item: { '@id': SITE + '/', name: 'Home' } },
       { '@type': 'ListItem', position: 2, item: { '@id': SITE + catPath, name: catName } },
       { '@type': 'ListItem', position: 3, item: { '@id': url, name: p.title } }] }];
-  write(`/projects/${p.id}/`, dress(src('project.html'), m));
+  write(`/projects/${p.id}/`, dress(preWork(src('project.html'), p), m));
   urls.push([url, cover && abs(cover), (p.images || []).slice(0, 6).map(abs)]);
 }
 // the site's own front page (the room with the series), kept at /home.html
