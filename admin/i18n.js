@@ -65,6 +65,14 @@ export const STR = {
     uploading: 'Uploading pictures', saving: 'Saving', leave: 'You have changes that are not published yet.',
     tooBig: '{f} is too large (max {m} MB).', notImage: '{f} is not a picture.', notVideo: '{f} is not an mp4 video.',
     preparing: 'Preparing pictures…',
+    // pages
+    pages: 'Pages', pagesLead: 'The texts, pictures and links of the site’s own pages. Add, change or remove anything; it goes live when you publish.', allPages: 'All pages',
+    homeTexts: 'Texts on the home page', interviewInJournal: 'Interview with its own page · in the Journal', add: 'Add',
+    googleHelpPage: 'How this page appears on Google.',
+    ivBodyHelp: 'A question starts a new numbered part; the answers below it follow. Pictures and quotes sit between the parts.',
+    addQuestion: 'Add a question', addAnswer: 'Add an answer', addPicture: 'Add a picture', addQuote: 'Add a quote',
+    question: 'Question', answer: 'Answer', picture: 'Picture', quote: 'Quote', altPh: 'What the picture shows (for screen readers)', quoteBy: 'Who said it',
+    ivPage: 'Interview page', ivPageHelp: 'What the interview’s own page shows besides the text. The summary above is its opening paragraph.',
   },
   tr: {
     studio: 'Stüdyo',
@@ -124,6 +132,13 @@ export const STR = {
     uploading: 'Görseller yükleniyor', saving: 'Kaydediliyor', leave: 'Yayınlanmamış değişiklikleriniz var.',
     tooBig: '{f} çok büyük (en fazla {m} MB).', notImage: '{f} bir görsel değil.', notVideo: '{f} bir mp4 video değil.',
     preparing: 'Görseller hazırlanıyor…',
+    pages: 'Sayfalar', pagesLead: 'Sitenin kendi sayfalarındaki yazılar, görseller ve linkler. İstediğini ekle, değiştir ya da çıkar; yayınladığında siteye geçer.', allPages: 'Tüm sayfalar',
+    homeTexts: 'Ana sayfadaki yazılar', interviewInJournal: 'Kendi sayfası olan röportaj · Journal’da', add: 'Ekle',
+    googleHelpPage: 'Bu sayfanın Google’da nasıl göründüğü.',
+    ivBodyHelp: 'Her soru numaralı yeni bir bölüm başlatır; altındaki cevaplar onu izler. Görseller ve alıntılar bölümlerin arasında yer alır.',
+    addQuestion: 'Soru ekle', addAnswer: 'Cevap ekle', addPicture: 'Görsel ekle', addQuote: 'Alıntı ekle',
+    question: 'Soru', answer: 'Cevap', picture: 'Görsel', quote: 'Alıntı', altPh: 'Görselde ne olduğu (ekran okuyucular için)', quoteBy: 'Kimin sözü',
+    ivPage: 'Röportaj sayfası', ivPageHelp: 'Röportajın kendi sayfasında metnin dışında görünenler. Yukarıdaki özet, sayfanın giriş paragrafıdır.',
   },
 };
 let lang = 'en';

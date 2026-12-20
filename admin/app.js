@@ -2,6 +2,7 @@
 import { t, setLang, getLang } from './i18n.js';
 import * as B from './backend.js';
 import { prepareImage, prepareVideo, slug } from './images.js';
+import { PAGES, INTERVIEW } from './pages.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -167,11 +168,11 @@ function catNamesDialog() {
 let route = { name: 'works' };
 function topbar() {
   const n = changes().length;
-  const cur = { works: 'works', work: 'works', gallery: 'gallery', home: 'home', journal: 'journal', story: 'journal' }[route.name];
+  const cur = { works: 'works', work: 'works', gallery: 'gallery', home: 'home', journal: 'journal', story: 'journal', pages: 'pages', page: 'pages' }[route.name];
   const el = $('#top');
   el.innerHTML = `
     <a class="brand" href="#/works" aria-label="Melis Ragusin Studio"><img src="/assets/logo-wordmark-tight.png" alt="Melis Ragusin"><span>${t('studio')}</span></a>
-    <nav class="nav">${['works', 'gallery', 'home', 'journal'].map((k) => `<a href="#/${k}"${cur === k ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}</nav>
+    <nav class="nav">${['works', 'gallery', 'home', 'journal', 'pages'].map((k) => `<a href="#/${k}"${cur === k ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}</nav>
     <div class="tools">
       <a class="icon site" href="${SITE}" target="_blank" rel="noopener" title="${t('viewSite')}" aria-label="${t('viewSite')}">${I.ext}</a>
       <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${getLang() === 'en'}">EN</button><button type="button" data-lang="tr" aria-pressed="${getLang() === 'tr'}">TR</button></div>
@@ -605,7 +606,7 @@ function viewHome() {
   h.series.forEach((s) => { const a = stripFrom(s.work); ['name', 'medium', 'text'].forEach((k) => { if (s[k] === undefined && a[k]) { s[k] = a[k]; filled = true; } }); });
   if (filled) touch();
   app.innerHTML = `
-    <div class="head"><div><div class="k kl">${t('studio')}</div><h1>${t('home')}</h1><p>${t('homeLead')}</p></div><a class="btn sm" href="${SITE}/home.html" target="_blank" rel="noopener">${I.ext}${t('viewSite')}</a></div>
+    <div class="head"><div><div class="k kl">${t('studio')}</div><h1>${t('home')}</h1><p>${t('homeLead')}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="#/page/homepage">${t('homeTexts')}</a><a class="btn sm" href="${SITE}/home.html" target="_blank" rel="noopener">${I.ext}${t('viewSite')}</a></div></div>
     <div class="series" id="ser">${h.series.map((s, k) => { const w = work(s.work); const pic = s.image || cover(w); return `
       <div class="ser" data-k="${k}"><span class="hd">${I.grip}</span>
         <div class="pic">${pic ? `<img src="${esc(img(pic, 480))}" alt="">` : ''}<button type="button" data-act="img">${t('change')}</button></div>
@@ -664,10 +665,20 @@ function renameStory(a) {
   if (id === a.id) return;
   delete S.docs[old]; a.id = id; S.docs[jPath(id)] = a; history.replaceState(null, '', '#/story/' + encodeURIComponent(id)); route.id = id;
 }
+// one block of a story's text; an interview also has pictures and quotes between its questions
+function blockHTML(b, k, iv) {
+  const ty = b.t === 'h' ? t(iv ? 'question' : 'heading') : b.t === 'img' ? t('picture') : b.t === 'quote' ? t('quote') : t(iv ? 'answer' : 'paragraph');
+  let inner;
+  if (b.t === 'h') inner = `<input class="in h" data-x value="${esc(b.x)}">`;
+  else if (b.t === 'img') inner = `<div class="pimg small"><div class="pic">${b.x ? `<img src="${esc(img(b.x, 480))}" alt="">` : I.img}</div><div class="pb"><button class="btn sm" type="button" data-bimg>${I.up}${t('change')}</button></div></div><input class="in" data-bk="alt" value="${esc(b.alt)}" placeholder="${esc(t('altPh'))}">`;
+  else if (b.t === 'quote') inner = `<textarea class="in serif" data-x rows="2">${esc(b.x)}</textarea><input class="in" data-bk="by" value="${esc(b.by)}" placeholder="${esc(t('quoteBy'))}">`;
+  else inner = `<textarea class="in" data-x rows="4">${esc(b.x)}</textarea>`;
+  return `<div class="blk" data-k="${k}"><span class="hd">${I.grip}</span><div><div class="ty">${ty}</div>${inner}</div><button class="icon" type="button" data-rm aria-label="${t('remove')}">${I.x}</button></div>`;
+}
 function viewStory(id) {
   const a = S.docs[jPath(id)]; if (!a) { location.hash = '#/journal'; return; }
   a.body = Array.isArray(a.body) ? a.body : []; a.images = Array.isArray(a.images) ? a.images : [];
-  const isNew = S.base[jPath(id)] == null;
+  const isNew = S.base[jPath(id)] == null, iv = a.layout === 'interview';
   app.innerHTML = `
     <a class="crumb" href="#/journal">${I.back}${t('backJournal')}</a>
     <div class="ed">
@@ -686,9 +697,12 @@ function viewStory(id) {
         </div>
         <div class="sec"><h3>${t('excerpt')}</h3><div class="f"><textarea class="in serif" data-b="excerpt" rows="3">${esc(a.excerpt)}</textarea><span class="help">${t('excerptHelp')}</span></div></div>
         <div class="sec"><h3>${t('body')}</h3>
-          <div class="blocks" id="blocks">${a.body.map((b, k) => `<div class="blk" data-k="${k}"><span class="hd">${I.grip}</span><div><div class="ty">${b.t === 'h' ? t('heading') : t('paragraph')}</div>${b.t === 'h' ? `<input class="in h" data-x value="${esc(b.x)}">` : `<textarea class="in" data-x rows="4">${esc(b.x)}</textarea>`}</div><button class="icon" type="button" data-rm aria-label="${t('remove')}">${I.x}</button></div>`).join('')}</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" type="button" data-add="h">${I.plus}${t('addHeading')}</button><button class="btn sm" type="button" data-add="p">${I.plus}${t('addParagraph')}</button></div>
+          ${iv ? `<p class="hint">${t('ivBodyHelp')}</p>` : ''}
+          <div class="blocks" id="blocks">${a.body.map((b, k) => blockHTML(b, k, iv)).join('')}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" type="button" data-add="h">${I.plus}${t(iv ? 'addQuestion' : 'addHeading')}</button><button class="btn sm" type="button" data-add="p">${I.plus}${t(iv ? 'addAnswer' : 'addParagraph')}</button>${iv ? `<button class="btn sm" type="button" data-add="img">${I.plus}${t('addPicture')}</button><button class="btn sm" type="button" data-add="quote">${I.plus}${t('addQuote')}</button>` : ''}</div>
         </div>
+        ${iv ? `<div class="sec ivsec"><h3>${t('ivPage')}</h3><p class="hint">${t('ivPageHelp')}</p>${fieldsHTML(INTERVIEW, '', a)}</div>` : ''}
+        ${googleHTML(`/${a.id}/`, '', '')}
         <details class="more"><summary>${t('advanced')}</summary><div>
           <div class="f"><label>${t('address')}</label><input class="in" value="melisragusin.com/${esc(a.id)}/" disabled><span class="help">${t('addressHelp')}</span></div>
           <div class="f"><label>${t('order')}</label><input class="in" data-b="order" data-num value="${esc(a.order)}" inputmode="numeric"></div>
@@ -698,10 +712,21 @@ function viewStory(id) {
     </div>`;
   bindInputs(a, (k) => { if (k === 'title') renameStory(a); });
   const blocks = $('#blocks');
-  blocks.addEventListener('input', (e) => { const x = e.target.closest('[data-x]'); if (!x) return; a.body[+x.closest('.blk').dataset.k].x = x.value; touch(); });
-  blocks.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; a.body.splice(+b.closest('.blk').dataset.k, 1); touch(); viewStory(a.id); });
+  // long answers are shown whole
+  $$('textarea', blocks).forEach(grow); blocks.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
+  blocks.addEventListener('input', (e) => { const x = e.target.closest('[data-x],[data-bk]'); if (!x) return; const b = a.body[+x.closest('.blk').dataset.k]; if (x.dataset.bk) { if (x.value) b[x.dataset.bk] = x.value; else delete b[x.dataset.bk]; } else b.x = x.value; touch(); });
+  blocks.addEventListener('click', async (e) => {
+    const pic = e.target.closest('[data-bimg]');
+    if (pic) { const b = a.body[+pic.closest('.blk').dataset.k]; const f = await chooseFiles({ multiple: false }); const [p] = await addImages(f, a.title || a.id); if (p) { b.x = p; delete b.alt; touch(); viewStory(a.id); } return; }
+    const b = e.target.closest('[data-rm]'); if (!b) return; a.body.splice(+b.closest('.blk').dataset.k, 1); touch(); viewStory(a.id);
+  });
+  // the interview page's own fields, and the Google lines of a story that has them
+  const extra = $('.form', app); bindFields(extra, a, { fields: iv ? INTERVIEW : [], seo: `/${a.id}/`, name: a.title || a.id, redraw: () => { const y = scrollY; viewStory(a.id); scrollTo(0, y); } });
   sortable(blocks, '.blk', { handle: '.hd', onMove: (x, y) => { moveIn(a.body, x, y); touch(); viewStory(a.id); } });
-  $$('[data-add]').forEach((b) => b.onclick = () => { a.body.push({ t: b.dataset.add, x: '' }); touch(); viewStory(a.id); const l = $$('[data-x]').pop(); l && l.focus(); });
+  $$('[data-add]').forEach((b) => b.onclick = async () => {
+    if (b.dataset.add === 'img') { const f = await chooseFiles({ multiple: false }); const [p] = await addImages(f, a.title || a.id); if (!p) return; a.body.push({ t: 'img', x: p }); touch(); viewStory(a.id); return; }
+    a.body.push({ t: b.dataset.add, x: '' }); touch(); viewStory(a.id); const l = $$('[data-x]').pop(); l && l.focus();
+  });
   $('[data-act="hero"]').onclick = async () => { const f = await chooseFiles({ multiple: false }); const [p] = await addImages(f, a.title || a.id); if (p) { a.hero = p; if (!a.images.includes(p)) a.images.unshift(p); touch(); viewStory(a.id); } };
   const strip = $('#strip');
   strip.addEventListener('click', async (e) => {
@@ -713,12 +738,126 @@ function viewStory(id) {
 }
 
 /* =========================================================
+   PAGES: the site's own pages (Exhibitions, Artist Bio, Contact & links, home page texts, Privacy) — see pages.js
+   ========================================================= */
+const Lx = (o) => (o ? (typeof o === 'string' ? o : o[getLang()] || o.en) : '');
+const PAGE = (id) => PAGES.find((p) => p.id === id);
+const getP = (o, path) => String(path).split('.').reduce((c, k) => (c == null ? undefined : c[k]), o);
+function putP(o, path, v) {
+  const ks = String(path).split('.'); let c = o;
+  for (let i = 0; i < ks.length - 1; i++) { if (c[ks[i]] == null || typeof c[ks[i]] !== 'object') c[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; c = c[ks[i]]; }
+  c[ks[ks.length - 1]] = v;
+}
+// the Google title and description of a page live in data/seo.json
+const seoOf = (path) => { const d = S.docs['data/seo.json']; return path && d && Array.isArray(d.pages) ? d.pages.find((p) => p.path === path) || null : null; };
+const fieldBox = (f, inner, extra = '') => `<div class="f${f.w ? ' ' + f.w : ''}"${extra}>${f.l ? `<label>${Lx(f.l)}</label>` : ''}${inner}${f.h ? `<span class="help">${esc(Lx(f.h))}</span>` : ''}</div>`;
+function fieldsHTML(fields, base, doc) {
+  return fields.map((f) => {
+    const p = base + (f.k || ''), v = f.k ? getP(doc, p) : null, ph = f.ph ? ` placeholder="${esc(Lx(f.ph))}"` : '';
+    switch (f.t) {
+      case 'row': return `<div class="row">${fieldsHTML(f.fields, base, doc)}</div>`;
+      case 'note': return `<p class="hint pnote">${esc(Lx(f.l))}${f.go ? ` <a class="link" href="#/page/${f.go}">${esc(Lx(PAGE(f.go).title))}</a>` : ''}</p>`;
+      case 'text': return fieldBox(f, `<input class="in" data-p="${esc(p)}" value="${esc(v)}"${ph} autocomplete="off">`);
+      case 'url': return fieldBox(f, `<input class="in" data-p="${esc(p)}" value="${esc(v)}" placeholder="${esc(f.ph ? Lx(f.ph) : 'https://…')}" inputmode="url" autocomplete="off" spellcheck="false">`);
+      case 'area': return fieldBox(f, `<textarea class="in${f.serif ? ' serif' : ''}" data-p="${esc(p)}" rows="${f.rows || 3}"${ph}>${esc(v)}</textarea>`);
+      case 'lines': return fieldBox(f, `<textarea class="in" data-p="${esc(p)}" data-lines rows="${f.rows || 3}"${ph}>${esc((Array.isArray(v) ? v : []).join('\n'))}</textarea>`);
+      case 'bool': return `<div class="sw sm"><div class="tx"><b>${Lx(f.l)}</b></div><button class="tog" type="button" role="switch" aria-checked="${v !== false}" data-pb="${esc(p)}" aria-label="${esc(Lx(f.l))}"></button></div>`;
+      case 'image': {
+        const alt = f.alt ? (base + f.alt) : '';
+        return fieldBox(f, `<div class="pimg${f.small ? ' small' : ''}${f.wide ? ' wide' : ''}"><div class="pic">${v ? `<img src="${esc(img(v, 480))}" alt="">` : I.img}</div>
+          <div class="pb"><button class="btn sm" type="button" data-pimg="${esc(p)}" data-alt="${esc(alt)}">${I.up}${t(v ? 'change' : 'choose')}</button>${v ? `<button class="btn sm ghost danger" type="button" data-pimgrm="${esc(p)}">${t('remove')}</button>` : ''}</div></div>`).replace('<label>', '<span class="lb">').replace('</label>', '</span>');
+      }
+      case 'list': {
+        const arr = Array.isArray(v) ? v : [];
+        return `<div class="f plist"><span class="lb">${Lx(f.l)}</span>${f.h ? `<span class="help">${esc(Lx(f.h))}</span>` : ''}
+          <div class="items" data-list="${esc(p)}">${arr.map((it, i) => `<div class="it" data-i="${i}"><span class="hd" title="⇅">${I.grip}</span><div class="itf">${fieldsHTML(f.item, `${p}.${i}.`, doc)}</div><button class="icon" type="button" data-rmi="${esc(p)}" aria-label="${t('remove')}">${I.x}</button></div>`).join('')}</div>
+          <div><button class="btn sm" type="button" data-addi="${esc(p)}">${I.plus}${esc(Lx(f.add) || t('add'))}</button></div></div>`;
+      }
+    }
+    return '';
+  }).join('');
+}
+// every list field of a schema, with the path it has in this document (for adding, removing and dragging)
+function listsOf(fields, base, doc, out = []) {
+  for (const f of fields) {
+    if (f.t === 'row') listsOf(f.fields, base, doc, out);
+    if (f.t === 'list') { out.push({ f, p: base + f.k }); (getP(doc, base + f.k) || []).forEach((it, i) => listsOf(f.item, `${base}${f.k}.${i}.`, doc, out)); }
+  }
+  return out;
+}
+function googleHTML(path, defTitle, defDesc) {
+  const e = seoOf(path); if (!e) return '';
+  return `<div class="sec"><h3>${t('google')}</h3>
+    <div class="google"><div class="u"><i>M</i><span>melisragusin.com${esc(path.replace(/\/$/, '').replace(/\//g, ' › '))}</span></div><div class="gt" id="g-t">${esc(e.title || defTitle)}</div><div class="gd" id="g-d">${esc(e.description || defDesc)}</div></div>
+    <div class="f"><label>${t('gTitle')}</label><input class="in" data-p="@seo.title" value="${esc(e.title)}"><span class="count" data-cnt2 data-max="60"></span></div>
+    <div class="f"><label>${t('gDesc')}</label><textarea class="in" data-p="@seo.description" rows="3">${esc(e.description)}</textarea><span class="count" data-cnt2 data-max="155"></span></div>
+    <p class="hint">${t('googleHelpPage')}</p></div>`;
+}
+function counts2(root) { $$('[data-cnt2]', root).forEach((c) => { const inp = c.parentNode.querySelector('[data-p]'); const n = (inp.value || '').length, max = +c.dataset.max; c.textContent = `${n} / ${max}`; c.classList.toggle('over', n > max); }); }
+const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = Math.max(54, ta.scrollHeight + 2) + 'px'; };
+// one set of handlers for any page made of fields: typing, switches, pictures, adding / removing / dragging list items
+function bindFields(root, doc, { fields, seo, name, redraw }) {
+  $$('textarea[data-p]', root).forEach(grow);
+  counts2(root);
+  root.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-p]'); if (!el || !root.contains(el)) return;
+    const p = el.dataset.p;
+    if (el.tagName === 'TEXTAREA') grow(el);
+    if (p.startsWith('@seo.')) {
+      const se = seoOf(seo); if (!se) return; se[p.slice(5)] = el.value; counts2(root);
+      const gt = $('#g-t', root), gd = $('#g-d', root); if (gt && p === '@seo.title') gt.textContent = el.value || gt.dataset.def || ''; if (gd && p === '@seo.description') gd.textContent = el.value || gd.dataset.def || '';
+    } else putP(doc, p, el.dataset.lines !== undefined ? el.value.split('\n').map((x) => x.trim()).filter(Boolean) : el.value);
+    touch();
+  });
+  root.addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+    if (b.dataset.pb) { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); putP(doc, b.dataset.pb, on); touch(); return; }
+    if (b.dataset.pimg) { const files = await chooseFiles({ multiple: false }); const [path] = await addImages(files, name); if (!path) return; putP(doc, b.dataset.pimg, path); if (b.dataset.alt) putP(doc, b.dataset.alt, ''); touch(); redraw(); return; }
+    if (b.dataset.pimgrm) { putP(doc, b.dataset.pimgrm, ''); touch(); redraw(); return; }
+    if (b.dataset.addi) {
+      const L0 = listsOf(fields, '', doc).find((x) => x.p === b.dataset.addi); if (!L0) return;
+      let arr = getP(doc, L0.p); if (!Array.isArray(arr)) { arr = []; putP(doc, L0.p, arr); }
+      const blank = clone(L0.f.blank || {}); if (L0.f.first) arr.unshift(blank); else arr.push(blank);
+      touch(); redraw();
+      const box = $(`[data-list="${CSS.escape(L0.p)}"]`); const it = box && (L0.f.first ? box.firstElementChild : box.lastElementChild);
+      if (it) { it.scrollIntoView({ block: 'center', behavior: 'smooth' }); const i = it.querySelector('input,textarea'); i && i.focus({ preventScroll: true }); }
+      return;
+    }
+    if (b.dataset.rmi) { const arr = getP(doc, b.dataset.rmi); const i = +b.closest('.it').dataset.i; if (Array.isArray(arr)) { arr.splice(i, 1); touch(); redraw(); } }
+  });
+  $$('.items', root).forEach((box) => sortable(box, '.it', { handle: '.hd', onMove: (a, b2) => { const arr = getP(doc, box.dataset.list); if (Array.isArray(arr)) { moveIn(arr, a, b2); touch(); redraw(); } } }));
+}
+function viewPages() {
+  const ivs = stories().filter((a) => a.layout === 'interview');
+  app.innerHTML = `
+    <div class="head"><div><div class="k kl">${t('studio')}</div><h1>${t('pages')}</h1><p>${t('pagesLead')}</p></div></div>
+    <div class="jl">${PAGES.map((pg) => `<a class="jr pr" href="#/page/${pg.id}"><div><b>${esc(Lx(pg.title))}</b><span class="pl">${esc(Lx(pg.lead))}</span></div><span class="k">${isDirty(pg.file) ? `<span class="tag gold">${t('edited')}</span>` : '→'}</span></a>`).join('')}
+    ${ivs.map((a) => `<a class="jr pr" href="#/story/${encodeURIComponent(a.id)}"><div><b>${esc(a.title)}</b><span class="pl">${t('interviewInJournal')}</span></div><span class="k">${isDirty(jPath(a.id)) ? `<span class="tag gold">${t('edited')}</span>` : '→'}</span></a>`).join('')}</div>`;
+}
+function viewPage(id) {
+  const pg = PAGE(id); if (!pg) { location.hash = '#/pages'; return; }
+  const doc = S.docs[pg.file] || (S.docs[pg.file] = {});
+  app.innerHTML = `
+    <a class="crumb" href="#/pages">${I.back}${t('allPages')}</a>
+    <div class="head"><div><div class="k kl">${t('pages')}</div><h1>${esc(Lx(pg.title))}</h1><p>${esc(Lx(pg.lead))}</p></div><a class="btn sm" href="${SITE}${pg.site}" target="_blank" rel="noopener">${I.ext}${t('viewSite')}</a></div>
+    <div class="form pform">
+      ${pg.sections.map((sc) => `<div class="sec"><h3>${esc(Lx(sc.l))}</h3>${sc.h ? `<p class="hint">${esc(Lx(sc.h))}</p>` : ''}${fieldsHTML(sc.fields, '', doc)}</div>`).join('')}
+      ${googleHTML(pg.seo, '', '')}
+    </div>`;
+  const all = pg.sections.flatMap((sc) => sc.fields);
+  bindFields($('.pform'), doc, { fields: all, seo: pg.seo, name: id, redraw: () => { const y = scrollY; viewPage(id); scrollTo(0, y); } });
+}
+
+/* =========================================================
    ACTION BAR (on an edited page) and PUBLISH
    ========================================================= */
-function curPath() { return route.name === 'work' ? pPath(route.id) : route.name === 'story' ? jPath(route.id) : route.name === 'gallery' ? 'data/gallery.json' : route.name === 'home' ? 'data/home.json' : null; }
+function curPath() { return route.name === 'work' ? pPath(route.id) : route.name === 'story' ? jPath(route.id) : route.name === 'gallery' ? 'data/gallery.json' : route.name === 'home' ? 'data/home.json' : route.name === 'page' && PAGE(route.id) ? PAGE(route.id).file : null; }
+// the address whose Google title and description the open page edits (data/seo.json), if any
+function curSeo() { return route.name === 'page' && PAGE(route.id) ? PAGE(route.id).seo : route.name === 'story' ? `/${route.id}/` : null; }
+const seoDirty = (path) => { if (!path || S.base['data/seo.json'] == null) return false; const b = (JSON.parse(S.base['data/seo.json']).pages || []).find((x) => x.path === path), d = seoOf(path); return !!(b && d) && JSON.stringify(b) !== JSON.stringify(d); };
 function actionBar() {
   const p = curPath(), bar = $('#act');
-  const on = !!p && isDirty(p) && S.base[p] != null;
+  const on = !!p && S.base[p] != null && (isDirty(p) || seoDirty(curSeo()));
   bar.classList.toggle('on', on);
   if (!on) return;
   bar.innerHTML = `<span class="s"><i></i>${t('unsaved')}</span><span class="b"><button class="btn sm ghost" type="button" data-act="undo">${t('undo')}</button><button class="btn sm gold" type="button" data-act="publish">${t('publish')}</button></span>`;
@@ -726,7 +865,9 @@ function actionBar() {
 function label(c) {
   const m = c.path.match(/^data\/(projects|journal)\/(.+)\.json$/);
   const doc = S.docs[c.path] || (S.base[c.path] ? JSON.parse(S.base[c.path]) : {});
-  if (m) return `${m[1] === 'projects' ? t('works') : t('journal')} · ${esc(doc.title || m[2])}`;
+  if (m) return `${m[1] === 'projects' ? t('works') : t('journal')} · ${doc.title || m[2]}`;
+  const pg = PAGES.find((x) => x.file === c.path); if (pg) return `${t('pages')} · ${Lx(pg.title)}`;
+  if (c.path === 'data/seo.json') return t('google');
   return c.path === 'data/gallery.json' ? t('gallery') : c.path === 'data/site.json' ? t('catNames') : t('home');
 }
 // a new work or story without a title is kept as a draft here: it is published once it has one
@@ -735,7 +876,7 @@ function publishDialog() {
   const held = changes().filter(untitledNew), list = changes().filter((c) => !untitledNew(c));
   if (!list.length) { toast(held.length ? t('heldUntitled', { n: held.length }) : t('nothingToPublish')); return; }
   dialog({ title: t('pubTitle'), small: true,
-    body: `<p class="muted" style="font-size:14px;line-height:1.75">${t('pubLead')}</p><ul class="chg" style="margin-top:18px">${list.map((c) => `<li><i></i>${label(c)} <small>· ${t(c.kind)}</small></li>`).join('')}</ul>${held.length ? `<p class="hint" style="margin-top:14px">${t('heldUntitled', { n: held.length })}</p>` : ''}<div class="prog" hidden><i></i></div>`,
+    body: `<p class="muted" style="font-size:14px;line-height:1.75">${t('pubLead')}</p><ul class="chg" style="margin-top:18px">${list.map((c) => `<li><i></i>${esc(label(c))} <small>· ${t(c.kind)}</small></li>`).join('')}</ul>${held.length ? `<p class="hint" style="margin-top:14px">${t('heldUntitled', { n: held.length })}</p>` : ''}<div class="prog" hidden><i></i></div>`,
     foot: `<button class="btn sm ghost danger" type="button" data-discard style="margin-right:auto">${t('discardAll')}</button><button class="btn sm" data-close>${t('cancel')}</button><button class="btn sm solid" type="button" data-go>${t('pubNow')}</button>`,
     onOpen: (v, close) => {
       v.querySelector('[data-discard]').onclick = async () => { close(); if (!(await confirmBox(t('discardSure'), t('discardAll'), true))) return; resetDocs(); S.uploads = {}; S.restored = false; touch(); render(); };
@@ -797,13 +938,15 @@ function parse() {
   if (a === 'home') return { name: 'home' };
   if (a === 'journal') return { name: 'journal' };
   if (a === 'story' && b) return { name: 'story', id: b };
+  if (a === 'pages') return { name: 'pages' };
+  if (a === 'page' && b) return { name: 'page', id: b };
   return { name: 'works' };
 }
 function render() {
   route = parse();
   if (route.name === 'new-work') { newWork(); return; }
   if (route.name !== 'work') sel = 0;
-  ({ works: viewWorks, work: () => viewWork(route.id), gallery: () => viewGallery(route.id), home: viewHome, journal: viewJournal, story: () => viewStory(route.id) })[route.name]();
+  ({ works: viewWorks, work: () => viewWork(route.id), gallery: () => viewGallery(route.id), home: viewHome, journal: viewJournal, story: () => viewStory(route.id), pages: viewPages, page: () => viewPage(route.id) })[route.name]();
   topbar(); actionBar();
 }
 
@@ -868,8 +1011,11 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.act === 'catnames') catNamesDialog();
   if (b.dataset.act === 'undo') {
     const p = curPath(); if (!p) return; const d = S.docs[p] || (S.base[p] ? JSON.parse(S.base[p]) : {});
-    if (!(await confirmBox(t('undoSure', { t: d.title || label({ path: p }) }), t('undo')))) return;
-    if (S.base[p] != null) S.docs[p] = JSON.parse(S.base[p]); touch(); render();
+    if (!(await confirmBox(t('undoSure', { t: (!PAGES.some((x) => x.file === p) && d.title) || label({ path: p }) }), t('undo')))) return;
+    if (S.base[p] != null) S.docs[p] = JSON.parse(S.base[p]);
+    // the page's Google lines go back too (only this page's: the file holds every page's)
+    const sp = curSeo(), cur = seoOf(sp); if (cur && S.base['data/seo.json'] != null) { const b = (JSON.parse(S.base['data/seo.json']).pages || []).find((x) => x.path === sp); if (b) { Object.keys(cur).forEach((k) => delete cur[k]); Object.assign(cur, b); } }
+    touch(); render();
   }
   if (b.dataset.act === 'menu') {
     const old = $('.menu'); if (old) { old.remove(); return; }

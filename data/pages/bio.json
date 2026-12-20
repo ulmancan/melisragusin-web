@@ -1,0 +1,99 @@
+{
+  "hero": {
+    "image": "assets/bio/portrait-sofa.jpg",
+    "alt": "Melis Ragusin, black and white portrait",
+    "kicker": "Artist Bio",
+    "first": "Melis",
+    "last": "Ragusin",
+    "roles": [
+      "New Media Artist",
+      "Mixed Media Artist"
+    ],
+    "intro": "Melis Ragusin is a new media and mixed media artist working primarily with AI-generated motion, video, and immersive visual systems, alongside sculptural wall-based works incorporating physical materials.",
+    "link": "Read the story"
+  },
+  "statement": {
+    "kicker": "From the artist statement",
+    "text": "I work at the intersection of emotional storytelling, cinematic motion, and generative systems."
+  },
+  "story": {
+    "image": "assets/bio/portrait-brush.jpg",
+    "alt": "Melis Ragusin holding a paintbrush",
+    "chapters": [
+      {
+        "label": "About",
+        "lead": "Her practice explores emotional presence and impermanence, with works presented in galleries, international art fairs, and institutional digital platforms.",
+        "text": "Selected works are also released as curated digital editions through platforms such as Sedition and BlackDove."
+      },
+      {
+        "label": "Artist Bio",
+        "lead": "",
+        "text": "Melis Ragusin is a mixed-media and new media artist working across AI-driven video art, real-time generative systems, fine art prints, and sculptural wall pieces. Her practice explores impermanence, emotional presence, and the shifting nature of identity through cinematic motion and evolving digital structures.\n\nBorn in Izmir, Turkey, she studied International Relations & Economics at Towson University (USA) and completed the Artificial Intelligence: Business Strategies and Applications program at UC Berkeley Executive Education. She continues to expand her practice through advanced studies in generative systems and cinematic storytelling.\n\nRagusin moves fluidly between tactile materials and algorithmic environments, building visual systems that evolve over time. Her work bridges digital aesthetics with physical craftsmanship and has been exhibited internationally."
+      },
+      {
+        "label": "Artist Statement",
+        "lead": "My practice explores environments where visuals evolve through internal logic rather than fixed timelines. I am drawn to impermanence — how identities shift, how atmospheres transform, how emotions surface and dissolve.",
+        "text": "Each work functions as a living presence. Some are structured as immersive loops; others operate as generative systems that continuously reshape themselves.\n\nI create to explore presence — and to invite viewers into their own emotional interpretation. The same piece can evoke entirely different experiences from person to person. That variability is central to my practice."
+      }
+    ]
+  },
+  "practice": {
+    "kicker": "The Practice",
+    "title": "Across *mediums.*",
+    "link": "See the works"
+  },
+  "record": {
+    "title": "Selected Exhibitions & Media",
+    "exLabel": "Exhibitions",
+    "exhibitions": [
+      "Art Miami",
+      "Context Art Miami",
+      "Venice International Art Fair",
+      "Art Weeks Istanbul",
+      "Cannes Yachting Festival"
+    ],
+    "mediaLabel": "Media",
+    "media": [
+      {
+        "name": "Oksijen",
+        "link": "oksijen-interview.html"
+      },
+      {
+        "name": "ITS LIQUID",
+        "link": "exhibitions-interview.html#press"
+      },
+      {
+        "name": "ArtTV",
+        "link": "exhibitions-interview.html#press"
+      }
+    ],
+    "allLink": "All exhibitions & press",
+    "eduTitle": "Education & Professional Training",
+    "education": [
+      {
+        "year": "2025",
+        "school": "UC Berkeley Executive Education",
+        "program": "Artificial Intelligence: Business Strategies and Applications"
+      },
+      {
+        "year": "—",
+        "school": "Towson University, Baltimore, USA",
+        "program": "B.A. International Relations & Economics"
+      },
+      {
+        "year": "—",
+        "school": "Lycée Saint-Joseph, Izmir",
+        "program": "French Baccalaureate"
+      }
+    ],
+    "certTitle": "Certificates",
+    "certificate": "assets/berkeley-certificate.jpg",
+    "certAlt": "UC Berkeley Executive Education certificate, Artificial Intelligence: Business Strategies and Applications",
+    "certLabel": "UC Berkeley Executive Education · 2025"
+  },
+  "end": {
+    "quote": "Change is constant. *My work reflects that motion.*",
+    "button": "See the works",
+    "link": "Get in touch"
+  }
+}

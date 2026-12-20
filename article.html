@@ -179,7 +179,7 @@ function AMB(u) { return (window.mrImg && window.mrImg.amb(u)) || ''; }
   var qn = 0, isQA = a.body.filter(function (b) { return b.t === 'h' && /\?\s*$/.test(b.x); }).length >= 2;
   var body = a.body.map(function (b) {
     if (b.t === 'h') { if (isQA && /\?\s*$/.test(b.x)) { qn++; return '<h2 class="q"><b>' + String(qn).padStart(2, '0') + '</b>' + esc(b.x) + '</h2>'; } return '<h2>' + esc(b.x) + '</h2>'; }
-    return '<p>' + esc(b.x) + '</p>';
+    return b.t === 'p' || !b.t ? '<p>' + esc(b.x) + '</p>' : ''; // (pictures and quotes belong to the interview page)
   }).join('');
   var gal = (a.images || []).filter(function (u) { return u && u !== a.hero; });
   var all = [a.hero].concat(gal).filter(Boolean);

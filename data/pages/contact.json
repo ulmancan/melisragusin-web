@@ -1,0 +1,59 @@
+{
+  "email": "melis@melisragusin.com",
+  "links": [
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/melisragusin/",
+      "handle": "@melisragusin",
+      "contact": true,
+      "footer": true,
+      "online": true
+    },
+    {
+      "name": "Vimeo",
+      "url": "https://vimeo.com/melisragusin",
+      "handle": "vimeo.com/melisragusin",
+      "contact": true,
+      "footer": true,
+      "online": true
+    },
+    {
+      "name": "Behance",
+      "url": "https://www.behance.net/melisrimerr",
+      "handle": "behance.net/melisrimerr",
+      "contact": false,
+      "footer": true,
+      "online": true
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/melis-rimer-ragusin-2614bb7/",
+      "handle": "Melis Rimer Ragusin",
+      "contact": true,
+      "footer": true,
+      "online": true
+    }
+  ],
+  "page": {
+    "kicker": "Contact",
+    "title": "Let's start *a conversation.*",
+    "text": "Whether it's an exhibition, commission, interview or collaboration, I'd love to hear from you.",
+    "emailLabel": "Email",
+    "elsewhereLabel": "Elsewhere",
+    "topicsLabel": "What is it about?",
+    "topics": [
+      "Exhibition",
+      "Commission",
+      "Interview",
+      "Collaboration",
+      "Something else"
+    ]
+  },
+  "footer": {
+    "tag": "New Media & Mixed Media Artist"
+  },
+  "newsletter": {
+    "kicker": "Newsletter",
+    "title": "Subscribe My Newsletter"
+  }
+}

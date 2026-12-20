@@ -51,28 +51,30 @@ async function gql(query, variables = {}) {
 export async function loadAll() {
   if (DEMO) return loadDemo();
   const tree = (alias, dir) => `${alias}: object(expression: $${alias}) { ... on Tree { entries { name type object { ... on Blob { text } } } } }`;
-  const q = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $journal: String!, $gallery: String!, $home: String!, $site: String!) {
+  const q = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $journal: String!, $pages: String!, $gallery: String!, $home: String!, $site: String!, $seo: String!) {
     viewer { login name avatarUrl }
     repository(owner: $owner, name: $name) {
       viewerPermission
       ref(qualifiedName: $ref) { target { oid } }
-      ${tree('projects')} ${tree('journal')}
+      ${tree('projects')} ${tree('journal')} ${tree('pages')}
       gallery: object(expression: $gallery) { ... on Blob { text } }
       home: object(expression: $home) { ... on Blob { text } }
       site: object(expression: $site) { ... on Blob { text } }
+      seo: object(expression: $seo) { ... on Blob { text } }
     }
   }`;
   const b = REPO.branch;
-  const d = await gql(q, { owner: REPO.owner, name: REPO.name, ref: 'refs/heads/' + b, projects: b + ':data/projects', journal: b + ':data/journal', gallery: b + ':data/gallery.json', home: b + ':data/home.json', site: b + ':data/site.json' });
+  const d = await gql(q, { owner: REPO.owner, name: REPO.name, ref: 'refs/heads/' + b, projects: b + ':data/projects', journal: b + ':data/journal', pages: b + ':data/pages', gallery: b + ':data/gallery.json', home: b + ':data/home.json', site: b + ':data/site.json', seo: b + ':data/seo.json' });
   const repo = d.repository;
   if (!repo) throw Object.assign(new Error('no-repo'), { code: 404 });
   if (!['WRITE', 'MAINTAIN', 'ADMIN'].includes(repo.viewerPermission)) throw Object.assign(new Error('no-access'), { code: 403 });
   const files = {};
   const add = (dir, t) => ((t && t.entries) || []).forEach((e) => { if (e.type === 'blob' && /\.json$/.test(e.name) && !e.name.startsWith('._') && e.object && e.object.text != null) files[`${dir}/${e.name}`] = e.object.text; });
-  add('data/projects', repo.projects); add('data/journal', repo.journal);
+  add('data/projects', repo.projects); add('data/journal', repo.journal); add('data/pages', repo.pages);
   if (repo.gallery && repo.gallery.text != null) files['data/gallery.json'] = repo.gallery.text;
   if (repo.home && repo.home.text != null) files['data/home.json'] = repo.home.text;
   if (repo.site && repo.site.text != null) files['data/site.json'] = repo.site.text;
+  if (repo.seo && repo.seo.text != null) files['data/seo.json'] = repo.seo.text;
   return { user: { login: d.viewer.login, name: d.viewer.name || d.viewer.login, avatar: d.viewer.avatarUrl }, head: repo.ref && repo.ref.target.oid, files };
 }
 
@@ -80,14 +82,14 @@ export async function loadAll() {
 async function loadDemo() {
   const files = {};
   const list = (txt) => [...txt.matchAll(/href="([^"]+\.json)"/g)].map((m) => decodeURIComponent(m[1]).split('/').pop());
-  for (const dir of ['data/projects', 'data/journal']) {
+  for (const dir of ['data/projects', 'data/journal', 'data/pages']) {
     let names = [];
     try { names = list(await (await fetch(`../${dir}/`)).text()); } catch (e) {}
     await Promise.all(names.filter((n) => !n.startsWith('._')).map(async (n) => { files[`${dir}/${n}`] = await (await fetch(`../${dir}/${n}`)).text(); }));
   }
   files['data/gallery.json'] = await (await fetch('../data/gallery.json')).text();
   files['data/home.json'] = await (await fetch('../data/home.json')).text();
-  try { const r = await fetch('../data/site.json'); if (r.ok) files['data/site.json'] = await r.text(); } catch (e) {}
+  for (const f of ['data/site.json', 'data/seo.json']) { try { const r = await fetch('../' + f); if (r.ok) files[f] = await r.text(); } catch (e) {} }
   return { user: { login: 'melisragusin', name: 'Melis Ragusin', avatar: '' }, head: 'demo', files };
 }
 

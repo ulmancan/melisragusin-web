@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "kicker": "New Media & Mixed-Media Artist",
+    "headline": "Transformation, metamorphosis, and *sarcasm* — the art of becoming and unbecoming.",
+    "text": "My work dives into the absurd beauty of change — chosen or imposed. Through generative visuals and shifting illusions, I explore identity, rupture, and the space between reality and hallucination.",
+    "button": "Explore Works"
+  },
+  "motion": {
+    "kicker": "Now showing · **2026**",
+    "text": "Each work functions as a living presence. Some are structured as immersive loops; others operate as generative systems that continuously reshape themselves."
+  },
+  "series": {
+    "kicker": "Selected Series",
+    "title": "Explore the worlds *behind the work.*",
+    "link": "All Projects"
+  },
+  "shown": {
+    "kicker": "Exhibitions & Press",
+    "title": "Where the work *lives.*",
+    "text": "Fairs, galleries, press features and the platforms where the work lives.",
+    "link": "All exhibitions & press",
+    "cards": [
+      {
+        "name": "Venice International Art Fair",
+        "logo": "assets/logos/itsliquid.png",
+        "mark": false,
+        "label": "Exhibition · 2024",
+        "meta": "Palazzo Albrizzi Capello",
+        "link": "exhibitions-interview.html",
+        "alt": "ITSLIQUID"
+      },
+      {
+        "name": "Oksijen",
+        "logo": "assets/logos/oksijen.png",
+        "mark": false,
+        "label": "Press · 2026",
+        "meta": "Interview",
+        "link": "oksijen-interview.html"
+      },
+      {
+        "name": "Blackdove",
+        "logo": "assets/logos/blackdove.png",
+        "mark": false,
+        "label": "Platform",
+        "meta": "Curated artist",
+        "link": "https://blackdove.com/e25bb57d-cef1-46b9-9ff1-cc29c46284b6"
+      },
+      {
+        "name": "Sedition",
+        "logo": "assets/logos/sedition.png",
+        "mark": true,
+        "label": "Platform",
+        "meta": "Curated digital editions",
+        "link": "https://www.seditionart.com/melis-ragusin"
+      },
+      {
+        "name": "WITHIN51:49",
+        "logo": "assets/logos/within5149.png",
+        "mark": true,
+        "label": "Collaboration · 2025",
+        "meta": "Brand",
+        "link": "https://within5149.com/"
+      }
+    ],
+    "alsoLabel": "Also shown at",
+    "also": [
+      "Aqua Art Miami",
+      "Red Dot Miami",
+      "Context Art Miami",
+      "Art Weeks Istanbul",
+      "Cannes Yachting Festival"
+    ]
+  }
+}

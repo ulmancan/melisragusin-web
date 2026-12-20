@@ -1,0 +1,182 @@
+{
+  "hero": {
+    "kicker": "Exhibitions & Interview",
+    "title": "Where the work *has been.*",
+    "lead": "Fairs, galleries, press features and the platforms where the work lives.",
+    "image": "assets/press/venice-01.webp"
+  },
+  "stats": {
+    "exhibitions": "Exhibitions",
+    "cities": "Cities",
+    "citiesCount": "6",
+    "since": "Since"
+  },
+  "sections": {
+    "exhibitions": {
+      "title": "Selected *Exhibitions*",
+      "nav": "Selected Exhibitions"
+    },
+    "press": {
+      "title": "Press & *Media Features*",
+      "nav": "Press & Media"
+    },
+    "platforms": {
+      "title": "Digital & Institutional *Platforms*",
+      "nav": "Platforms"
+    },
+    "online": {
+      "title": "Online *Presence*",
+      "nav": "Online Presence"
+    }
+  },
+  "exhibitions": [
+    {
+      "year": "2025",
+      "title": "Aqua Art Miami",
+      "place": "Miami, USA",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2025",
+      "title": "Red Dot Miami",
+      "place": "Miami, USA",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2025",
+      "title": "Context Art Miami",
+      "place": "Miami, USA",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2025",
+      "title": "Art Weeks Istanbul XI",
+      "place": "Istanbul, Turkey",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2025",
+      "title": "Cannes Yachting Festival",
+      "place": "Digital artworks exhibited aboard the X90 Fast in collaboration with Palumbo Superyachts.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2024",
+      "title": "20th Venice International Art Fair",
+      "place": "Palazzo Albrizzi Capello · Venice, Italy",
+      "image": "assets/press/venice-04.webp",
+      "alt": "Work by Melis Ragusin shown at the 20th Venice International Art Fair"
+    },
+    {
+      "year": "2024",
+      "title": "Art Weeks Istanbul IX",
+      "place": "Istanbul, Turkey",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2023",
+      "title": "Enchanted Rhythms",
+      "place": "Art-Z Gallery · Çeşme, Turkey",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2023",
+      "title": "Art With Me with Gallery Selvin",
+      "place": "Çeşme, Turkey",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2023",
+      "title": "Art Venue Izmir",
+      "place": "Izmir, Turkey",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "year": "2022",
+      "title": "Dream",
+      "place": "Galerie d'Art La Vision · Istanbul, Turkey",
+      "image": "",
+      "alt": ""
+    }
+  ],
+  "feature": {
+    "link": "oksijen-interview.html",
+    "image": "assets/press/melo-1196x2048.webp",
+    "imageAlt": "The Oksijen newspaper page with the interview with Melis Ragusin",
+    "logo": "assets/logos/oksijen.png",
+    "name": "Oksijen",
+    "meta": "Interview · 20 January 2026",
+    "quote": "Bir sanat eserinin arkasında düşünme, seçim yapma ve bilinçli bir kurgu varsa, orada hâlâ insan vardır.",
+    "quoteLang": "tr",
+    "linkText": "Read the interview"
+  },
+  "press": [
+    {
+      "name": "ITSLIQUID",
+      "logo": "assets/logos/itsliquid.png",
+      "title": "20th Venice Experimental Art Fair",
+      "meta": "Feature · 2025",
+      "action": "Visit",
+      "link": "https://www.itsliquid.com/call-venice-experimental-2025.html"
+    },
+    {
+      "name": "ArtTV",
+      "logo": "",
+      "title": "Art With Me · Gallery Selvin · Before Sunset Beach",
+      "meta": "Feature · 2023",
+      "action": "Watch",
+      "link": "https://www.instagram.com/reel/CuT2y_ZoJOa"
+    },
+    {
+      "name": "Sanat Tasarım Gazetesi",
+      "logo": "",
+      "title": "Dream · Galerie d'Art La Vision",
+      "meta": "Press · 2023",
+      "action": "Visit",
+      "link": "https://www.oncevatan.com.tr/dream-sergisi-galerie-dart-la-visione"
+    },
+    {
+      "name": "Oggusto.com",
+      "logo": "",
+      "title": "",
+      "meta": "Press · 2022",
+      "action": "Visit",
+      "link": "https://oggusto.com/"
+    }
+  ],
+  "platforms": [
+    {
+      "name": "Blackdove",
+      "logo": "assets/logos/blackdove.png",
+      "kicker": "Curated Artist",
+      "text": "Featured as a curated artist on BlackDove's digital art platform.",
+      "button": "Open on Blackdove",
+      "link": "https://blackdove.com/e25bb57d-cef1-46b9-9ff1-cc29c46284b6"
+    },
+    {
+      "name": "Sedition",
+      "logo": "assets/logos/sedition.png",
+      "kicker": "Curated Digital Editions",
+      "text": "Selected works released as curated digital editions on Sedition.",
+      "button": "Open on Sedition",
+      "link": "https://www.seditionart.com/melis-ragusin"
+    }
+  ],
+  "end": {
+    "kicker": "Exhibitions · Commissions · Interviews",
+    "text": "For exhibitions, commissions, interviews or collaborations, *get in touch.*",
+    "button": "Contact",
+    "buttonLink": "contact.html",
+    "link": "Artist Bio",
+    "linkHref": "artist-bio.html"
+  }
+}

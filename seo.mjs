@@ -9,6 +9,7 @@
 // Run by build.mjs on every deploy. Locally:  node build.mjs  → open dist/ through a web server.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { cms, sameAs } from './content.mjs';
 
 const SEO = JSON.parse(readFileSync('data/seo.json', 'utf8'));
 const SITE = SEO.site.replace(/\/$/, '');
@@ -23,7 +24,7 @@ const journal = (existsSync('data/journal') ? readJSONDir('data/journal') : []).
 
 /* ---------- 1. copy the site (without what only the offline preview or the workshop needs) ---------- */
 const SKIP = new Set(['dist', 'tools', 'package.json', 'package-lock.json', 'work', 'shots', 'data', '_to_delete', 'node_modules', '.git', '.github', 'concept-home.html', 'melis-miami-experience.html',
-  'build.mjs', 'build.mjs.bak', 'seo.mjs', 'netlify.toml', 'README.md', 'OKU.txt', 'package.json', 'package-lock.json']);
+  'build.mjs', 'build.mjs.bak', 'seo.mjs', 'content.mjs', 'netlify.toml', 'README.md', 'OKU.txt', 'package.json', 'package-lock.json']);
 const SKIP_PATH = ['assets/gallery/local', 'assets/hero/local'];
 rmSync(OUT, { recursive: true, force: true });
 const copyDir = (src, dst) => {
@@ -63,7 +64,8 @@ function catNames(html) {
 }
 const clip = (s, n = 158) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
 const PERSON = { '@type': ['Person', 'Organization'], '@id': SITE + '/#person', name: 'Melis Ragusin', url: SITE + '/', image: abs('assets/logo-mr.png'),
-  sameAs: ['https://www.instagram.com/melisragusin/', 'https://www.seditionart.com/melis-ragusin', 'https://blackdove.com/e25bb57d-cef1-46b9-9ff1-cc29c46284b6'] };
+  // the artist's profiles, from the Studio (Contact & links, Exhibitions → platforms)
+  sameAs: sameAs().length ? sameAs() : ['https://www.instagram.com/melisragusin/', 'https://www.seditionart.com/melis-ragusin', 'https://blackdove.com/e25bb57d-cef1-46b9-9ff1-cc29c46284b6'] };
 const WEBSITE = { '@type': 'WebSite', '@id': SITE + '/#website', url: SITE, name: 'Melis Ragusin', alternateName: 'Melis Ragusin Art', publisher: { '@id': SITE + '/#person' }, inLanguage: 'en-US' };
 
 const ANALYTICS_HEAD = `<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM}');</script>
@@ -92,7 +94,7 @@ const ANALYTICS_BODY = `<noscript><iframe src="https://www.googletagmanager.com/
 // which pictures have light copies: the list build.mjs has just written
 const LIGHT = (() => { try { const t = readFileSync('data-img.js', 'utf8'); return JSON.parse(t.slice(t.indexOf('=') + 1, t.indexOf(';\n'))); } catch (e) { return {}; } })();
 function dress(html, m) {
-  html = catNames(html)
+  html = catNames(cms(html)) // the texts edited in the Studio first (content.mjs), then the category names
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
     .replace(/<meta\s+name="(description|robots|twitter:[^"]*)"[^>]*>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[^>]*>\s*/gi, '')
@@ -176,7 +178,7 @@ function preJournal(html) {
 }
 function preArticle(html, a) {
   if (!a) return html;
-  const body = (Array.isArray(a.body) ? a.body : []).map((b) => (b && b.t === 'h' ? `<h2>${esc(b.x)}</h2>` : b && b.x ? `<p>${esc(b.x)}</p>` : '')).join('');
+  const body = (Array.isArray(a.body) ? a.body : []).map((b) => (b && b.t === 'h' ? `<h2>${esc(b.x)}</h2>` : b && b.x && (b.t === 'p' || !b.t) ? `<p>${esc(b.x)}</p>` : '')).join('');
   const content = `<article class="pre-article"><nav aria-label="Breadcrumb"><a href="/home.html">Home</a> / <a href="/blog/">Journal</a></nav><h1>${esc(a.title)}</h1>`
     + `<p>${esc([a.category, a.date, a.read].filter(Boolean).join(' · '))}</p>` + (a.excerpt ? `<p>${esc(a.excerpt)}</p>` : '')
     + pic(a.hero, a.title) + body + `<p><a href="/blog/">All stories</a></p></article>`;
@@ -199,7 +201,8 @@ for (const p of SEO.pages) {
     if (a) ld.push({ '@type': 'Article', headline: a.title, author: { '@id': SITE + '/#person' }, publisher: { '@id': SITE + '/#person' }, image: abs(image), url, mainEntityOfPage: url, ...(/^\d{4}-\d{2}/.test(a.date || '') ? { datePublished: a.date } : {}) });
   }
   if (p.cat) vars.PAGE_CAT = p.cat;
-  let title = p.title, description = p.description;
+  // (a title left empty in the Studio: the page's own name)
+  let title = String(p.title || '').trim() || `${p.path.replace(/^\/|\/$/g, '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Home'} - Melis Ragusin Art`, description = String(p.description || '').trim();
   const pc = CATS[p.cat];
   if (pc && pc.full !== pc.def.full) title = `${pc.full} - Melis Ragusin Art`;
   if (pc && pc.text && !String(description).startsWith(pc.text.slice(0, 60))) description = clip(pc.text);
@@ -301,7 +304,8 @@ console.log(`seo: ${urls.length} pages in the sitemap, ${projects.length} works 
   let n = 0;
   for (const f of pages(OUT)) {
     const html = readFileSync(f, 'utf8');
-    const out = html.replace(/\b(src|href)="(\/?)(assets\/[^"?#]+\.(?:js|css))"/g, (m, a, slash, rel) => { const v = finger(rel); if (!v) return m; n++; return `${a}="${slash}${rel}?v=${v}"`; });
+    // pages copied as they are (e.g. /project.html) get the Studio's texts too; on the others this changes nothing
+    const out = cms(html).replace(/\b(src|href)="(\/?)(assets\/[^"?#]+\.(?:js|css))"/g, (m, a, slash, rel) => { const v = finger(rel); if (!v) return m; n++; return `${a}="${slash}${rel}?v=${v}"`; });
     if (out !== html) writeFileSync(f, out);
   }
   console.log(`seo: ${n} script/style references fingerprinted`);
