@@ -429,11 +429,14 @@ const PARTS = {
   'home-series': () => D.home && homeSeries(D.home),
   'home-shown': () => D.home && homeShown(D.home),
 };
-export function cms(html) {
+// keep: false takes the marks away once the part is written (dressed pages: their pictures get light copies after
+// this, which a second pass must not undo)
+export function cms(html, { keep = true } = {}) {
   html = html.replace(/<!--cms:([a-z-]+)-->([\s\S]*?)<!--\/cms:\1-->/g, (m, k, old) => {
     let made = null;
     try { made = PARTS[k] ? PARTS[k]() : null; } catch (e) { console.warn(`content: ${k} could not be made (${e.message}) — the page keeps its own text`); }
-    return made ? `<!--cms:${k}-->\n${made.replace(/^\n+|\n+$/g, '')}\n<!--/cms:${k}-->` : m;
+    const body = made ? made.replace(/^\n+|\n+$/g, '') : old.replace(/^\n+|\n+$/g, '');
+    return keep ? `<!--cms:${k}-->\n${body}\n<!--/cms:${k}-->` : body;
   });
   return siteWide(html);
 }

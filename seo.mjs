@@ -94,7 +94,7 @@ const ANALYTICS_BODY = `<noscript><iframe src="https://www.googletagmanager.com/
 // which pictures have light copies: the list build.mjs has just written
 const LIGHT = (() => { try { const t = readFileSync('data-img.js', 'utf8'); return JSON.parse(t.slice(t.indexOf('=') + 1, t.indexOf(';\n'))); } catch (e) { return {}; } })();
 function dress(html, m) {
-  html = catNames(cms(html)) // the texts edited in the Studio first (content.mjs), then the category names
+  html = catNames(cms(html, { keep: false })) // the texts edited in the Studio first (content.mjs), then the category names
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
     .replace(/<meta\s+name="(description|robots|twitter:[^"]*)"[^>]*>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[^>]*>\s*/gi, '')
