@@ -31,38 +31,59 @@
   },
   "exhibitions": [
     {
+      "year": "2026",
+      "title": "Art Miami Context",
+      "place": "Miami",
+      "image": "assets/uploads/exhibitions-20261224-172705.jpg",
+      "alt": ""
+    },
+    {
+      "year": "2026",
+      "title": "Caresse Art - Artistic Integrity",
+      "place": "Bodrum ",
+      "image": "assets/uploads/exhibitions-20261224-172046.jpg",
+      "alt": ""
+    },
+    {
+      "year": "2026",
+      "place": "Izmir",
+      "title": "8. Eski Ev - Yeni Sanat",
+      "image": "assets/uploads/exhibitions-20261224-170846.png",
+      "alt": ""
+    },
+    {
       "year": "2025",
       "title": "Aqua Art Miami",
       "place": "Miami, USA",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-170927.jpg",
       "alt": ""
     },
     {
       "year": "2025",
       "title": "Red Dot Miami",
       "place": "Miami, USA",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-171056.jpg",
       "alt": ""
     },
     {
       "year": "2025",
       "title": "Context Art Miami",
       "place": "Miami, USA",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-171126.jpg",
       "alt": ""
     },
     {
       "year": "2025",
       "title": "Art Weeks Istanbul XI",
       "place": "Istanbul, Turkey",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-171309.jpg",
       "alt": ""
     },
     {
       "year": "2025",
       "title": "Cannes Yachting Festival",
       "place": "Digital artworks exhibited aboard the X90 Fast in collaboration with Palumbo Superyachts.",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-171501.jpg",
       "alt": ""
     },
     {
@@ -76,14 +97,14 @@
       "year": "2024",
       "title": "Art Weeks Istanbul IX",
       "place": "Istanbul, Turkey",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-172204.webp",
       "alt": ""
     },
     {
       "year": "2023",
       "title": "Enchanted Rhythms",
       "place": "Art-Z Gallery · Çeşme, Turkey",
-      "image": "",
+      "image": "assets/uploads/exhibitions-20261224-172519.png",
       "alt": ""
     },
     {
